@@ -1,0 +1,100 @@
+name: Production Deployment
+
+on:
+  workflow_run:
+    workflows: ["Docker Build & Registry"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Cloud Linux VPS
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify Deployment Secrets Configured
+        run: |
+          if [ -z "${{ secrets.DEPLOY_HOST }}" ] || [ -z "${{ secrets.DEPLOY_SSH_KEY }}" ]; then
+            echo "::error::DEPLOY_HOST or DEPLOY_SSH_KEY secret is missing. Please configure GitHub Actions secrets."
+            exit 1
+          fi
+
+      - name: Set up SSH Private Key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
+
+      - name: Add Remote Host to Known Hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -p ${{ secrets.DEPLOY_PORT || 22 }} -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Copy Production Compose and Configurations
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'ubuntu' }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || 22 }}
+          APP_DIR: ${{ secrets.APP_DIR || '/opt/bhukhata' }}
+        run: |
+          ssh -p $DEPLOY_PORT $DEPLOY_USER@$DEPLOY_HOST "mkdir -p $APP_DIR/caddy"
+          scp -P $DEPLOY_PORT docker-compose.prod.yml $DEPLOY_USER@$DEPLOY_HOST:$APP_DIR/docker-compose.yml
+          scp -P $DEPLOY_PORT Caddyfile $DEPLOY_USER@$DEPLOY_HOST:$APP_DIR/Caddyfile
+
+      - name: Execute Remote Deployment via Docker Compose
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'ubuntu' }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || 22 }}
+          APP_DIR: ${{ secrets.APP_DIR || '/opt/bhukhata' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY_USER: ${{ github.actor }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DOMAIN_NAME: ${{ secrets.DOMAIN_NAME || 'localhost' }}
+        run: |
+          ssh -p $DEPLOY_PORT $DEPLOY_USER@$DEPLOY_HOST << 'EOF'
+            set -euo pipefail
+            cd /opt/bhukhata
+
+            # Authenticate with GitHub Container Registry
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+            # Generate production environment file
+            cat << 'ENVFILE' > .env
+            AI_PROVIDER=gemini
+            GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+            GEMINI_MODEL=gemini-2.5-flash
+            DATABASE_URL=sqlite:////app/data/bhulekh.db
+            UPLOAD_DIR=/app/uploaded_images
+            DOMAIN_NAME=${{ secrets.DOMAIN_NAME || 'localhost' }}
+            ENVFILE
+
+            # Pull newest images from GHCR
+            docker compose pull
+
+            # Graceful rolling restart
+            docker compose up -d --remove-orphans
+
+            # Healthcheck verification loop (up to 60s)
+            echo "Verifying service health..."
+            for i in {1..12}; do
+              if curl -s -f http://127.0.0.1:8000/health | grep -q '"status":"ok"'; then
+                echo "Deployment successful: Backend is healthy!"
+                exit 0
+              fi
+              echo "Waiting for backend service to become healthy ($i/12)..."
+              sleep 5
+            done
+
+            echo "::error::Health check failed after deployment! Initiating rollback..."
+            docker compose rollback || docker compose down && docker compose up -d
+            exit 1
+          EOF
