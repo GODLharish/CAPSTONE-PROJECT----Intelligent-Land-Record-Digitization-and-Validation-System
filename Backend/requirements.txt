@@ -1,7 +1,8 @@
 fastapi
 uvicorn
 sqlalchemy
-pydantic
+# Pydantic v2 provides model_json_schema(), used by the extraction schema.
+pydantic>=2.0
 python-multipart
 python-dotenv
 httpx

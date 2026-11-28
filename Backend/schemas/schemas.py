@@ -38,16 +38,17 @@ class OwnershipDetails(BaseModel):
 
 
 class FieldConfidences(BaseModel):
-    landowner_details: float = Field(default=0.9, description="Confidence score for landowner_details (0.0 to 1.0)")
-    survey_number: float = Field(default=0.9, description="Confidence score for survey_number (0.0 to 1.0)")
-    khasra_number: float = Field(default=0.9, description="Confidence score for khasra_number (0.0 to 1.0)")
-    khata_number: float = Field(default=0.9, description="Confidence score for khata_number (0.0 to 1.0)")
-    khatauni_number: float = Field(default=0.9, description="Confidence score for khatauni_number (0.0 to 1.0)")
-    plot_area: float = Field(default=0.9, description="Confidence score for plot_area (0.0 to 1.0)")
-    village: float = Field(default=0.9, description="Confidence score for village (0.0 to 1.0)")
-    tehsil: float = Field(default=0.9, description="Confidence score for tehsil (0.0 to 1.0)")
-    district: float = Field(default=0.9, description="Confidence score for district (0.0 to 1.0)")
-    ownership_details: float = Field(default=0.9, description="Confidence score for ownership_details (0.0 to 1.0)")
+    # Keep model-provided confidence values within their documented range.
+    landowner_details: float = Field(default=0.9, ge=0.0, le=1.0, description="Confidence score for landowner_details (0.0 to 1.0)")
+    survey_number: float = Field(default=0.9, ge=0.0, le=1.0, description="Confidence score for survey_number (0.0 to 1.0)")
+    khasra_number: float = Field(default=0.9, ge=0.0, le=1.0, description="Confidence score for khasra_number (0.0 to 1.0)")
+    khata_number: float = Field(default=0.9, ge=0.0, le=1.0, description="Confidence score for khata_number (0.0 to 1.0)")
+    khatauni_number: float = Field(default=0.9, ge=0.0, le=1.0, description="Confidence score for khatauni_number (0.0 to 1.0)")
+    plot_area: float = Field(default=0.9, ge=0.0, le=1.0, description="Confidence score for plot_area (0.0 to 1.0)")
+    village: float = Field(default=0.9, ge=0.0, le=1.0, description="Confidence score for village (0.0 to 1.0)")
+    tehsil: float = Field(default=0.9, ge=0.0, le=1.0, description="Confidence score for tehsil (0.0 to 1.0)")
+    district: float = Field(default=0.9, ge=0.0, le=1.0, description="Confidence score for district (0.0 to 1.0)")
+    ownership_details: float = Field(default=0.9, ge=0.0, le=1.0, description="Confidence score for ownership_details (0.0 to 1.0)")
 
 
 class ExtractedRecordSchema(BaseModel):

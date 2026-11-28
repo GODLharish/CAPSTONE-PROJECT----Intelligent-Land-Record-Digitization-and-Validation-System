@@ -58,7 +58,7 @@ def sanitize_extracted_record(data: dict) -> dict:
     Sanitizes extracted record to strictly enforce legal revenue conventions:
     1. Landowner names must be the owner, not the cultivator (strips 'Cultivate' prefixes).
     2. Khata & Khatauni: cleans up prefixes and ensures numbers are properly separated.
-    3. Plot Area: strips non-numeric words ('irrigated', etc.) and aggregates sub-plots into total holding.
+    3. Plot Area: strips non-numeric words ('irrigated', etc.) and preserves distinct sub-plot measurements.
     4. Removes land_classification completely as it is not needed.
     """
     if not isinstance(data, dict):
@@ -219,7 +219,12 @@ def _parse_and_sanitize(raw_content: str) -> dict:
         pass
 
     try:
-        return sanitize_extracted_record(json.loads(text))
+        parsed = json.loads(text)
+        if isinstance(parsed, dict):
+            return sanitize_extracted_record(parsed)
+        if isinstance(parsed, list) and parsed and isinstance(parsed[0], dict):
+            return sanitize_extracted_record(parsed[0])
+        raise ValueError("AI response must contain a JSON object.")
     except json.JSONDecodeError as err:
         print(f"\n[AI Service] Raw Content Failed to Parse:\n{raw_content}\n")
         raise ValueError(f"Could not parse AI response into valid JSON: {str(err)}")
