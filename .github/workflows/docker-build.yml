@@ -26,6 +26,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate Docker Compose Configuration
+        if: hashFiles('docker-compose.yml') != ''
         run: |
           docker compose config --quiet
           echo "Docker compose configuration is valid."
