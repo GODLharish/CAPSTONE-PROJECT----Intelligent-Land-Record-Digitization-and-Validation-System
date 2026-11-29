@@ -1,0 +1,28 @@
+services:
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: sqlite:////app/data/bhulekh.db
+      UPLOAD_DIR: /app/uploaded_images
+    ports:
+      - "8000:8000"
+    volumes:
+      - bhulekh_data:/app/data
+      - bhulekh_uploads:/app/uploaded_images
+
+  frontend:
+    build:
+      context: ./Frontend/bhulekh-frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  bhulekh_data:
+  bhulekh_uploads:
