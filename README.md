@@ -208,4 +208,5 @@ For complete cloud setup instructions (VPS provisioning, Caddy HTTPS reverse pro
 ## 👥 Contributors
 
 - **Harish Kumar** ([@GODLharish](https://github.com/GODLharish)) — *Lead Developer & Cloud Architect*
+- **Dhanush** ([@Dhanush5023](https://github.com/Dhanush5023)) — *Cadastral Validation Engine & Test Suite (Member 3)*
 - **Ministry of Rural Development, Department of Land Resources (DoLR)** — *Smart India Hackathon 2026 Problem Statement 26018*
