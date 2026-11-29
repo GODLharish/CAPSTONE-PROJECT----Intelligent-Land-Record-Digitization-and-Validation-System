@@ -10,7 +10,7 @@ This repository uses **GitHub Actions** for Continuous Integration (CI), contain
 | :--- | :--- | :--- |
 | `.github/workflows/backend-ci.yml` | Push / PR to `main` (`Backend/**`) | Python syntax check, `pytest` suite, FastAPI app import validation |
 | `.github/workflows/frontend-ci.yml` | Push / PR to `main` (`Frontend/**`) | `npm ci`, `oxlint`, `tsc -b`, `vite build` |
-| `.github/workflows/docker-build.yml` | Push / PR to `main` | Validates `docker-compose.yml`, builds Backend & Frontend images, pushes to GHCR on `main` |
+| `.github/workflows/docker-build.yml` | Push / PR to `main` | Builds Backend & Frontend images, pushes to GHCR on `main` |
 | `.github/workflows/deploy.yml` | After `Docker Build & Registry` succeeds on `main` | SSHs into VPS, pulls GHCR images, restarts stack, verifies `/health`, rolls back on failure |
 
 ---
