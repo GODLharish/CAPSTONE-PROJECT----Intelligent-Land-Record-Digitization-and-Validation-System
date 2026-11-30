@@ -207,9 +207,10 @@ For complete cloud setup instructions (VPS provisioning, Caddy HTTPS reverse pro
 
 ## 👥 Contributors
 
-- **Harish Kumar** ([@GODLharish](https://github.com/GODLharish)) — *Lead Developer, Cloud Architect & Extraction Review / Human Verification UI (Member 5)*
-  - Built `ExtractionReviewView.tsx` and review components (`EditableFieldCard`, `ValidationWarningsPanel`, `CorrectionFeedbackPanel`)
-  - Implemented editable cadastral fields, uncertain-field highlighting, validation warning display, backend verification submission (`POST /documents/{id}/verify`), and the correction-feedback workflow
+- **Harish Kumar** ([@GODLharish](https://github.com/GODLharish)) — *Lead Developer, Cloud Architect & Extraction Review / Human Verification (Member 5)*
+  - **System Architecture & AI Extraction Pipeline**: Built the FastAPI backend (`Backend/main.py`), SQLAlchemy ORM & Pydantic v2 schemas, dual VLM provider integration (local Ollama `qwen2.5vl:7b` & Google Gemini `gemini-2.5-flash`), rate limiter, and SQLite persistence
+  - **DevOps, Docker & CI/CD**: Authored multi-stage `Dockerfile`s, `docker-compose.yml`, GitHub Actions workflows (Backend CI, Frontend CI, Docker GHCR publish, automated VPS deployment), and Caddy HTTPS reverse-proxy deployment guides
+  - **Extraction Review & Human Verification (Member 5)**: Built `ExtractionReviewView.tsx` and review components (`EditableFieldCard`, `ValidationWarningsPanel`, `CorrectionFeedbackPanel`), editable cadastral fields, uncertain-field highlighting, validation warning display, review queue (`GET /documents`), verification submission (`POST /documents/{id}/verify`), and the correction-feedback workflow (`GET /corrections`)
 - **Dhanush** ([@Dhanush5023](https://github.com/Dhanush5023)) — *Cadastral Validation Engine & Test Suite (Member 3)*
 - **Gnaneswar Raju** ([@Gnaneswar10](https://github.com/Gnaneswar10)) — *Frontend Upload & Processing UI (Member 4)*
 - **Ministry of Rural Development, Department of Land Resources (DoLR)** — *Smart India Hackathon 2026 Problem Statement 26018*
