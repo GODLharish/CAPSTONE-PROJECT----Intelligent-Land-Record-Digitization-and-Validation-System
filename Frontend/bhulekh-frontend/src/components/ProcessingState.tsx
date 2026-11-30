@@ -20,6 +20,7 @@
 //     progress information.
 // ---------------------------------------------------------------------------
 
+import { Link } from "react-router-dom";
 import {
   Clock,
   Upload,
@@ -28,6 +29,7 @@ import {
   Loader2,
   RefreshCcw,
   FilePlus2,
+  FileSearch,
   ShieldCheck,
   ShieldAlert,
 } from "lucide-react";
@@ -348,12 +350,21 @@ export default function ProcessingState({
         )}
 
         {/* Actions */}
-        <div className="flex justify-center pt-2">
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link
+            to={`/review/${result.document_id}`}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white
+                       shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2
+                       transition-colors"
+          >
+            <FileSearch className="h-4 w-4" />
+            Review & Verify Extraction
+          </Link>
           <button
             type="button"
             onClick={onUploadAnother}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white
-                       shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700
+                       shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2
                        transition-colors"
           >
             <FilePlus2 className="h-4 w-4" />

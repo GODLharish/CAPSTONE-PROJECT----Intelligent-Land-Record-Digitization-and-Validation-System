@@ -95,4 +95,16 @@ class CommitRequest(BaseModel):
         default_factory=dict,
         description="Human verification corrections: e.g. {'landowner_details.name': 'मोहोर सिंह'}"
     )
+    reviewer_notes: Optional[str] = Field(
+        default=None,
+        description="Optional human reviewer notes or remarks"
+    )
+    ocr_snippets: Optional[Dict[str, str]] = Field(
+        default_factory=dict,
+        description="Optional OCR text snippets associated with corrected fields for few-shot feedback"
+    )
+    mark_committed: bool = Field(
+        default=False,
+        description="If true, sets document status to 'committed'; otherwise 'verified'"
+    )
 

@@ -7,7 +7,15 @@
 // ---------------------------------------------------------------------------
 
 import axios, { AxiosError, type AxiosProgressEvent } from "axios";
-import type { Region, UploadResponse } from "../types";
+import type {
+  CorrectionExampleItem,
+  DocumentDetailResponse,
+  DocumentListItem,
+  Region,
+  UploadResponse,
+  VerificationSubmitPayload,
+  VerificationSubmitResponse,
+} from "../types";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
@@ -126,4 +134,68 @@ export async function checkHealth(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+// ---- Extraction Review & Human Verification APIs (Member 5) ----------------
+
+export async function listDocuments(
+  status?: string,
+): Promise<DocumentListItem[]> {
+  const params = status ? { status } : undefined;
+  const res = await client.get<{ documents: DocumentListItem[] }>("/documents", {
+    params,
+    timeout: 15_000,
+  });
+  return res.data.documents;
+}
+
+export async function getDocument(
+  documentId: string,
+): Promise<DocumentDetailResponse> {
+  const res = await client.get<DocumentDetailResponse>(
+    `/documents/${encodeURIComponent(documentId)}`,
+    { timeout: 15_000 },
+  );
+  return res.data;
+}
+
+export function getDocumentImageUrl(documentId: string): string {
+  const base = API_BASE.replace(/\/+$/, "");
+  return `${base}/documents/${encodeURIComponent(documentId)}/image`;
+}
+
+export async function submitVerification(
+  documentId: string,
+  payload: VerificationSubmitPayload,
+): Promise<
+  | { success: true; data: VerificationSubmitResponse }
+  | { success: false; message: string }
+> {
+  try {
+    const res = await client.post<VerificationSubmitResponse>(
+      `/documents/${encodeURIComponent(documentId)}/verify`,
+      payload,
+      { timeout: 30_000 },
+    );
+    return { success: true, data: res.data };
+  } catch (err) {
+    if (axios.isAxiosError(err)) {
+      return { success: false, message: friendlyMessage(err) };
+    }
+    return {
+      success: false,
+      message: "Failed to submit verification corrections.",
+    };
+  }
+}
+
+export async function listCorrections(
+  region?: string,
+): Promise<CorrectionExampleItem[]> {
+  const params = region ? { region } : undefined;
+  const res = await client.get<{ corrections: CorrectionExampleItem[] }>(
+    "/corrections",
+    { params, timeout: 15_000 },
+  );
+  return res.data.corrections;
 }

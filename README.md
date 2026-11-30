@@ -207,7 +207,9 @@ For complete cloud setup instructions (VPS provisioning, Caddy HTTPS reverse pro
 
 ## 👥 Contributors
 
-- **Harish Kumar** ([@GODLharish](https://github.com/GODLharish)) — *Lead Developer & Cloud Architect*
+- **Harish Kumar** ([@GODLharish](https://github.com/GODLharish)) — *Lead Developer, Cloud Architect & Extraction Review / Human Verification UI (Member 5)*
+  - Built `ExtractionReviewView.tsx` and review components (`EditableFieldCard`, `ValidationWarningsPanel`, `CorrectionFeedbackPanel`)
+  - Implemented editable cadastral fields, uncertain-field highlighting, validation warning display, backend verification submission (`POST /documents/{id}/verify`), and the correction-feedback workflow
 - **Dhanush** ([@Dhanush5023](https://github.com/Dhanush5023)) — *Cadastral Validation Engine & Test Suite (Member 3)*
-- - **Gnaneswar Raju** ([ @Gnaneswar10](https://github.com/Gnaneswar10)) – *Frontend Upload & Processing UI (Member 4)*
+- **Gnaneswar Raju** ([@Gnaneswar10](https://github.com/Gnaneswar10)) — *Frontend Upload & Processing UI (Member 4)*
 - **Ministry of Rural Development, Department of Land Resources (DoLR)** — *Smart India Hackathon 2026 Problem Statement 26018*

@@ -32,15 +32,19 @@ export default function DashboardPage() {
           </span>
         </Link>
 
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-gray-200 bg-white p-6 shadow-sm opacity-60">
-          <FileSearch className="h-8 w-8 text-amber-500" />
+        <Link
+          to="/review"
+          className="group flex flex-col items-center gap-3 rounded-xl border border-gray-200 bg-white p-6
+                     shadow-sm transition-all hover:border-amber-300 hover:shadow-md"
+        >
+          <FileSearch className="h-8 w-8 text-amber-500 transition-transform group-hover:scale-110" />
           <span className="text-sm font-semibold text-gray-700">
             Review Queue
           </span>
           <span className="text-xs text-gray-400 text-center">
             Human verification for flagged records
           </span>
-        </div>
+        </Link>
 
         <div className="flex flex-col items-center gap-3 rounded-xl border border-gray-200 bg-white p-6 shadow-sm opacity-60">
           <Shield className="h-8 w-8 text-emerald-500" />

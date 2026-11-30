@@ -10,6 +10,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import {
   LayoutDashboard,
   Upload,
+  FileSearch,
   Menu,
   X,
   Landmark,
@@ -18,6 +19,7 @@ import {
 const NAV_ITEMS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/upload", label: "Upload Document", icon: Upload },
+  { to: "/review", label: "Review & Verify", icon: FileSearch },
 ] as const;
 
 export default function Layout() {

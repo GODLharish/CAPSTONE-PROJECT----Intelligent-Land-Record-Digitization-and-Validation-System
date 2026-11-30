@@ -130,3 +130,79 @@ export type ProcessingPhase =
   | "processing"
   | "completed"
   | "failed";
+
+/** Summary item returned by GET /documents */
+export interface DocumentListItem {
+  document_id: string;
+  filename: string;
+  status: DocumentStatus;
+  region: Region;
+  uploaded_at: string | null;
+  overall_confidence: number | null;
+  landowner_name: string | null;
+  khasra_number: string | null;
+  village: string | null;
+  failed_rules_count: number;
+}
+
+/** Full document detail returned by GET /documents/{id} */
+export interface DocumentDetailResponse {
+  document_id: string;
+  filename: string;
+  status: DocumentStatus;
+  region: Region;
+  uploaded_at: string | null;
+  extracted_data: ExtractedRecord | null;
+  fields: FieldResult[];
+  validation_flags: ValidationFlag[];
+  overall_confidence: number | null;
+  verification?: {
+    resolved: boolean;
+    resolved_at: string | null;
+    corrected_data: {
+      corrections?: Record<string, unknown>;
+      reviewer_notes?: string | null;
+    } | null;
+  } | null;
+}
+
+/** Payload sent to POST /documents/{id}/verify */
+export interface VerificationSubmitPayload {
+  corrections: Record<string, unknown>;
+  reviewer_notes?: string;
+  ocr_snippets?: Record<string, string>;
+  mark_committed?: boolean;
+}
+
+/** Single recorded correction feedback item */
+export interface FeedbackEntry {
+  field_name: string;
+  wrong_value: string;
+  corrected_value: string;
+}
+
+/** Response from POST /documents/{id}/verify */
+export interface VerificationSubmitResponse {
+  document_id: string;
+  filename: string;
+  status: DocumentStatus;
+  region: Region;
+  extracted_data: ExtractedRecord;
+  validation_flags: ValidationFlag[];
+  fields: FieldResult[];
+  overall_confidence: number;
+  corrections_recorded: number;
+  feedback_entries: FeedbackEntry[];
+  resolved_at: string;
+}
+
+/** Stored correction example returned by GET /corrections */
+export interface CorrectionExampleItem {
+  id: string;
+  region: string;
+  field_name: string;
+  ocr_snippet: string;
+  wrong_value: string;
+  corrected_value: string;
+  created_at: string | null;
+}
